@@ -1,0 +1,11 @@
+#!/bin/sh
+# Block commits Monday to Friday, 08:00 to 19:00 local time.
+
+read -r day time <<EOF
+$(date '+%u %H%M')
+EOF
+
+if [ "$day" -le 5 ] && [ "$time" -ge 800 ] && [ "$time" -lt 1900 ]; then
+    echo "Commits are blocked Mon-Fri 08:00-19:00 (local time)." >&2
+    exit 1
+fi
