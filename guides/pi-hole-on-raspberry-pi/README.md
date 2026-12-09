@@ -1,28 +1,21 @@
 ---
 description: Install Pi-hole natively on a Raspberry Pi and use it as the DNS server for your network.
 hardware: [Raspberry Pi 3 Model B]
-software: ["Pi-hole 6.x", "Raspberry Pi OS Lite (64-bit), Debian Trixie base"]
+software: ["Pi-hole Core 6.6", "Pi-hole FTL 6.9", "Pi-hole Web 6.6.1", "Raspberry Pi OS Lite (64-bit), Debian Trixie base"]
 difficulty: beginner
-last_verified: 2026-12-08    # skeleton date; replace after a full run of the steps
+last_verified: 2026-12-09
 status: draft
 ---
 
 # Install Pi-hole on a Raspberry Pi
 
-<!-- Optional. Add this line only when the video and this guide are both published.
-     Never a placeholder, and never an episode ID:
-Watch: [<video title>](<url>)
--->
-
-> **Tested with:** Pi-hole `<core, web and FTL versions>` on Raspberry Pi OS Lite (64-bit),
-> on a Raspberry Pi 3 Model B.
+> **Tested with:** Pi-hole Core v6.6, FTL v6.9 and web interface v6.6.1, on Raspberry Pi
+> OS Lite (64-bit), on a Raspberry Pi 3 Model B.
 >
-> **Last verified:** not yet. This guide is a draft.
+> **Last verified:** 2026-12-09
 >
 > This guide shows a learning setup. Adapt authentication, backups, networking and
 > security to your own environment before you use it for real data.
-
-<!-- verify: Pi-hole versions, installer screens and command names in a full run before status: published -->
 
 ## Introduction
 
@@ -106,28 +99,57 @@ first.
 
 ## Step 3: Run the installer
 
+The installer shows one screen for each question. Use the arrow keys to move. Press the
+space bar to select an item in a list. Press `Enter` to confirm the screen.
+
 1. Start the installer:
 
    ```bash
    sudo bash basic-install.sh
    ```
 
-2. Answer the installer screens:
+   The installer checks the system. Then it installs the packages that Pi-hole needs.
 
-   <!-- verify: screen order and wording in the current installer -->
+   ![The installer starts](img/01-initial.png)
 
-   | Screen | Select |
-   |---|---|
-   | Static IP address | Continue. The previous guide made a DHCP reservation. |
-   | Upstream DNS provider | A provider that you trust, for example Quad9 or Cloudflare. |
-   | Blocklists | Yes, use the default list. |
-   | Query logging | On. |
-   | Privacy mode | Show everything, for this learning setup. |
+2. Read the welcome screen. Select **OK**.
 
-3. At the end, the installer shows the address of the web interface and a password.
+   ![The welcome screen of the installer](img/02-welcome.png)
 
-<!-- ![Installer: upstream DNS provider](img/01-installer-upstream-dns.png) -->
-<!-- ![Installer: complete (redact addresses and password)](img/02-installer-complete.png) -->
+3. Read the donation notice. Select **OK**.
+
+   ![The donation notice](img/03-donation.png)
+
+4. Read the notice about the static address. Select **Continue**. The previous guide made
+   a DHCP reservation for the Raspberry Pi.
+
+   ![The notice about the static address](img/04-static-ip.png)
+
+5. Select the network interface that the Raspberry Pi uses. Select `eth0` for an Ethernet
+   cable. Select `wlan0` for Wi-Fi.
+
+   ![Select the network interface](img/05-network-device.png)
+
+6. Select an upstream DNS provider that you trust, for example Quad9 or Cloudflare.
+
+   ![Select the upstream DNS provider](img/06-upstream-dns.png)
+
+7. Select **Yes** to use the default blocklist. The default list is StevenBlack's Unified
+   Hosts List.
+
+   ![Use the default blocklist](img/07-blocklist.png)
+
+8. Select **Yes** to enable query logging. The Query Log then shows each DNS query.
+
+   ![Enable query logging](img/08-query-logging.png)
+
+9. Select privacy mode `0`, **Show everything**. This guide is a learning setup, so the
+   Query Log shows the full data. A higher mode hides the domains or the clients.
+
+   ![Select the privacy mode](img/09-privacy-mode.png)
+
+10. At the end, the installer shows the address of the web interface and a password. Write
+    down both.
 
 ## Step 4: Set the web interface password
 
@@ -140,9 +162,18 @@ first.
    <!-- verify: v6 command name -->
 
 2. Open `http://<pi-ip-address>/admin` in a browser on your computer.
-3. Log in with the new password.
 
-<!-- ![Pi-hole dashboard](img/03-dashboard.png) -->
+   ![The login page of the Pi-hole web interface](img/10-login.png)
+
+3. Log in with the new password. The dashboard opens. It shows no queries yet.
+
+   ![The dashboard after the first login](img/11-dashboard.png)
+
+You can change the upstream DNS provider later. Open **Settings > DNS** in the web
+interface. Select a different provider. Then select **Save & Apply**. You do not run the
+installer again.
+
+![The DNS settings of the web interface](img/12-web-upstream-dns.png)
 
 ## Step 5: Test Pi-hole from your computer
 
@@ -170,12 +201,16 @@ Do this test before you change any settings. It sends one query directly to Pi-h
 
 1. Open the network settings of one computer or phone.
 2. Set the DNS server to `<pi-ip-address>`. Remove all other DNS servers.
+
+   The dialog is different on each operating system. This example shows Ubuntu.
+
+   ![The DNS setting of an Ubuntu client](img/13-client-dns.png)
+
 3. Open a site that shows advertisements.
 4. In the Pi-hole web interface, open the **Query Log**. Find the queries from your
    device.
 
-<!-- ![DNS setting on one device (redact addresses)](img/04-device-dns.png) -->
-<!-- ![Query log (redact device names and domains)](img/05-query-log.png) -->
+<!-- ![Query log (redact device names and domains)](img/16-query-log.png) -->
 
 ## Step 7: Use Pi-hole on the full network
 
@@ -198,7 +233,7 @@ two methods:
 - Use the DHCP server of Pi-hole, and disable the DHCP server of the router. This guide
   does not explain this method.
 
-<!-- ![Router DHCP DNS setting (redact all addresses)](img/06-router-dns.png) -->
+<!-- ![Router DHCP DNS setting (redact all addresses)](img/17-router-dns.png) -->
 
 ## Step 8: Allow a blocked domain
 
@@ -217,7 +252,7 @@ pihole allow <domain>
 
 <!-- verify: v6 command name and web interface menu names -->
 
-<!-- ![Add a domain to the allowlist](img/07-allowlist.png) -->
+<!-- ![Add a domain to the allowlist](img/18-allowlist.png) -->
 
 ## Step 9: Update the blocklists
 
@@ -229,10 +264,19 @@ pihole -g
 
 <!-- verify: automatic update schedule and v6 command -->
 
+You can also add more blocklists. Open **Lists** in the web interface. Type the address of
+the list in the **Address** field. Then select **Add blocklist**. Run `pihole -g` after
+you add a list.
+
+![Add a blocklist in the web interface](img/14-add-list.png)
+
 ## Verify it works
 
 1. Open the Pi-hole dashboard. The number of queries increases while you use your
    devices.
+
+   ![The dashboard with queries and blocked queries](img/15-dashboard-active.png)
+
 2. Run the test from step 5 again. A blocked domain gives `0.0.0.0`.
 3. Show the status of Pi-hole:
 
@@ -279,9 +323,6 @@ servers. Do step 6 on that device, and look for a "secure DNS" setting in the br
 
 To start again from zero, write a new operating system to the microSD card.
 
-## Next steps
+## Video tutorial in Youtube
 
-- [Install Raspberry Pi OS](../raspberry-pi-os-installation/README.md), if you want to
-  start again on a new card.
-
-Some of this setup is also recorded on my YouTube channel, @AbianEngineeringLab.
+Some of this setup is also recorded on my YouTube channel, [@AbianEngineeringLab](https://www.youtube.com/@AbianEngineeringLab).
